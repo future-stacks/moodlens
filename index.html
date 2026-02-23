@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodLens — Find Your Signal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">MoodLens</div>
+  <h1>What are you<br>feeling right now?</h1>
+  <p class="tagline">Turn your mood into a moment of growth — not just a quote.</p>
+</header>
+
+<main>
+  <div class="section-label">Pick a mood</div>
+  <div class="mood-grid" id="moodGrid"></div>
+
+  <div class="custom-input-wrap">
+    <input class="custom-input" id="customMood" placeholder="Or type your own mood..." />
+    <button class="go-btn" id="goBtn" onclick="triggerMood()">Reflect →</button>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <span>Fetching your signal...</span>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="mood-badge" id="moodBadge"></div>
+    <blockquote>
+      <p id="quoteText"></p>
+      <footer id="quoteAuthor"></footer>
+    </blockquote>
+    <hr class="divider">
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-label">⚡ Micro-Action</div>
+        <p id="microAction"></p>
+      </div>
+      <div class="insight-card">
+        <div class="insight-label">🔄 Reframe</div>
+        <p id="reframe"></p>
+      </div>
+      <div class="insight-card journal-block">
+        <div class="insight-label pink">📓 Journal Prompt</div>
+        <p id="journalPrompt"></p>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="action-btn" onclick="triggerMood(true)">↻ New quote</button>
+      <button class="action-btn" id="copyBtn" onclick="copyQuote()">⎘ Copy quote</button>
+      <button class="action-btn" onclick="resetMood()">← Back</button>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  Quotes via <a href="https://zenquotes.io" target="_blank">ZenQuotes API</a>
+  &nbsp;·&nbsp; MoodLens 2026
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
