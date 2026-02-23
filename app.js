@@ -1,6 +1,11 @@
 // ── Config ────────────────────────────────────────────────────────────────────
 // In production this is replaced by the actual EC2/domain URL via env injection
-const API_BASE = window.MOODLENS_API_URL || "http://localhost:8000";
+// Auto-detects environment:
+// - Served via FastAPI (localhost:8000/app) → uses same origin
+// - Opened as file:// → falls back to localhost:8000
+const API_BASE = (window.location.protocol === "file:" || window.location.hostname === "")
+  ? "http://localhost:8000"
+  : window.location.origin;
 
 // ── Mood definitions (just UI metadata — content comes from backend) ───────────
 const MOODS = [

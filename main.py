@@ -1,14 +1,16 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import httpx
 import random
-from typing import Optional
+from pathlib import Path
 import os
 
 app = FastAPI(title="MoodLens API", version="1.0.0")
 
-# CORS — update ALLOWED_ORIGINS in production to your frontend domain
+# CORS — allow all origins in dev; lock down in production via ALLOWED_ORIGINS env var
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 
 app.add_middleware(
@@ -18,6 +20,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ─── Serve frontend static files ─────────────────────────────────────────────
+# Looks for ../frontend relative to this file (works locally and in Docker)
+FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+
+if FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+    @app.get("/app", include_in_schema=False)
+    async def serve_frontend():
+        return FileResponse(str(FRONTEND_DIR / "index.html"))
 
 # ─── Mood Data ────────────────────────────────────────────────────────────────
 
