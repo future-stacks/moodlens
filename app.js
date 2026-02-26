@@ -2,23 +2,30 @@
 // In production this is replaced by the actual EC2/domain URL via env injection
 // Auto-detects environment:
 // - Served via FastAPI (localhost:8000/app) → uses same origin
-// - Opened as file:// → falls back to localhost:8000
-const API_BASE = (window.location.protocol === "file:" || window.location.hostname === "")
-  ? "http://localhost:8000"
-  : window.location.origin;
+// - Opened as file:// or served by Live Server (localhost:5500) → route to localhost:8000
+const API_BASE = (() => {
+  const devHosts = ["localhost", "127.0.0.1", "::1"];
+  const isFile =
+    window.location.protocol === "file:" || window.location.hostname === "";
+  const isDevHost =
+    devHosts.includes(window.location.hostname) &&
+    window.location.port &&
+    window.location.port !== "8000";
+  return isFile || isDevHost ? "http://localhost:8000" : window.location.origin;
+})();
 
 // ── Mood definitions (just UI metadata — content comes from backend) ───────────
 const MOODS = [
-  { key: "anxious",   label: "😰 Anxious" },
+  { key: "anxious", label: "😰 Anxious" },
   { key: "motivated", label: "🔥 Motivated" },
-  { key: "sad",       label: "🌧 Sad" },
-  { key: "grateful",  label: "🙏 Grateful" },
-  { key: "stuck",     label: "🪨 Stuck" },
-  { key: "inspired",  label: "✨ Inspired" },
-  { key: "tired",     label: "😴 Tired" },
-  { key: "angry",     label: "⚡ Angry" },
-  { key: "hopeful",   label: "🌅 Hopeful" },
-  { key: "lost",      label: "🧭 Lost" },
+  { key: "sad", label: "🌧 Sad" },
+  { key: "grateful", label: "🙏 Grateful" },
+  { key: "stuck", label: "🪨 Stuck" },
+  { key: "inspired", label: "✨ Inspired" },
+  { key: "tired", label: "😴 Tired" },
+  { key: "angry", label: "⚡ Angry" },
+  { key: "hopeful", label: "🌅 Hopeful" },
+  { key: "lost", label: "🧭 Lost" },
 ];
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -28,7 +35,7 @@ let lastQuote = null;
 // ── Init ──────────────────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
   renderMoodGrid();
-  document.getElementById("customMood").addEventListener("keydown", e => {
+  document.getElementById("customMood").addEventListener("keydown", (e) => {
     if (e.key === "Enter") triggerMood();
   });
 });
@@ -47,7 +54,9 @@ function renderMoodGrid() {
 
 // ── Mood Selection ────────────────────────────────────────────────────────────
 function selectMood(mood) {
-  document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+  document
+    .querySelectorAll(".mood-btn")
+    .forEach((b) => b.classList.remove("active"));
   const btn = document.querySelector(`.mood-btn[data-mood="${mood}"]`);
   if (btn) btn.classList.add("active");
   activeMood = mood;
@@ -60,7 +69,9 @@ async function triggerMood(refresh = false) {
   const customInput = document.getElementById("customMood").value.trim();
   if (customInput) {
     activeMood = customInput.toLowerCase();
-    document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+    document
+      .querySelectorAll(".mood-btn")
+      .forEach((b) => b.classList.remove("active"));
   }
   if (!activeMood) return;
 
@@ -68,7 +79,9 @@ async function triggerMood(refresh = false) {
   hideError();
 
   try {
-    const res = await fetch(`${API_BASE}/quote/${encodeURIComponent(activeMood)}`);
+    const res = await fetch(
+      `${API_BASE}/quote/${encodeURIComponent(activeMood)}`,
+    );
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     const data = await res.json();
     displayResult(data);
@@ -99,7 +112,9 @@ function displayResult(data) {
 function resetMood() {
   activeMood = null;
   lastQuote = null;
-  document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+  document
+    .querySelectorAll(".mood-btn")
+    .forEach((b) => b.classList.remove("active"));
   document.getElementById("customMood").value = "";
   document.getElementById("resultCard").classList.remove("visible");
   hideError();
@@ -110,7 +125,7 @@ function copyQuote() {
   navigator.clipboard.writeText(lastQuote).then(() => {
     const btn = document.getElementById("copyBtn");
     btn.textContent = "✓ Copied!";
-    setTimeout(() => btn.textContent = "⎘ Copy quote", 1500);
+    setTimeout(() => (btn.textContent = "⎘ Copy quote"), 1500);
   });
 }
 

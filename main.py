@@ -23,9 +23,24 @@ app.add_middleware(
 
 # ─── Serve frontend static files ─────────────────────────────────────────────
 # Looks for ../frontend relative to this file (works locally and in Docker)
-FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+base_dir = Path(__file__).parent
 
-if FRONTEND_DIR.exists():
+# Look for frontend in a few common locations so the server works whether
+# the static site is in `frontend/` (Docker layout) or in the repo root
+# (single-repo layout used during local development).
+candidate_dirs = [
+    base_dir / "frontend",
+    base_dir,
+    base_dir / "public",
+]
+
+FRONTEND_DIR = None
+for d in candidate_dirs:
+    if (d / "index.html").exists():
+        FRONTEND_DIR = d
+        break
+
+if FRONTEND_DIR:
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
     @app.get("/app", include_in_schema=False)
