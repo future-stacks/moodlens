@@ -87,7 +87,8 @@ jobs:
     name: Deploy to EC2
     runs-on: ubuntu-latest
     needs: build
-    if: github.ref == 'refs/heads/main'
+    # Runs only once the EC2 secrets are set and the EC2_DEPLOY_ENABLED repo variable is 'true'
+    if: github.ref == 'refs/heads/main' && vars.EC2_DEPLOY_ENABLED == 'true'
     environment: production   # requires manual approval if configured
 
     steps:

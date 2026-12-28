@@ -29,6 +29,7 @@ base_dir = Path(__file__).parent
 # the static site is in `frontend/` (Docker layout) or in the repo root
 # (single-repo layout used during local development).
 candidate_dirs = [
+    base_dir.parent / "frontend",
     base_dir / "frontend",
     base_dir,
     base_dir / "public",
@@ -192,3 +193,8 @@ async def fetch_quote():
     except Exception:
         fallback = random.choice(FALLBACK_QUOTES)
         return fallback["q"], fallback["a"], "fallback"
+
+
+# Serve style.css and app.js next to /app. Mounted last so API routes win.
+if FRONTEND_DIR:
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend")
